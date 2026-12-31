@@ -1,14 +1,14 @@
-// Package ocpi230 has the HTTP messages of the Locations module of OCPI 2.3.0
-// Edition 2: each request and each response, with its method, URL, headers and
-// body.
+// Package ocpi230 has the requests of the Locations module of OCPI 2.3.0
+// Edition 2: their method, URL, parameters and body. With the package message
+// of ocpi230http it reads and writes complete HTTP messages.
 //
 // It opens no connection. Use it with any HTTP client or server.
 //
 // # Sending a request
 //
-// Create a request, for example with [NewPutEVSE]. [NewHTTPRequest] joins it
+// Create a request, for example with [NewPutEVSE]. message.NewRequest joins it
 // with the endpoint URL, from the version details of the other platform, the
-// credentials token and the [Headers]. Send the result with any http.Client.
+// credentials token and the headers. Send the result with any http.Client.
 // Check first that the endpoint URL has the scheme "https", because the request
 // holds the token.
 //
@@ -20,21 +20,22 @@
 // interface, because the same path means a different thing on each.
 //
 // Before that, check the token of ocpi230http.ParseAuthorization, and read the
-// headers with [ParseHeaders]. They are separate, because each fault needs
-// another answer.
+// headers with message.ParseHeaders. They are separate, because each fault
+// needs another answer.
 //
 // [ParseSender] and [ParseReceiver] do the same for a program that has the
-// method, the path and the body, but no http.Request.
+// method, the path, the query and the body, but no http.Request.
 //
 // # Responses
 //
-// [NewListResponse] and [NewObjectResponse] create the responses with data. The
-// response to a PUT, to a PATCH and to a request with a fault has none, so
-// create a [Response] from its fields. [Headers.Reply] gives its headers, and
-// [Response.Write] writes it.
-//
-// [ReadResponse] reads a response. [Response.Locations] and [ObjectIn] return
-// its data, or [ErrNoSuccess].
+// The package message creates and reads the responses. Their data is:
+//   - for a [GetList], a page of Locations: message.NewListResponse and
+//     message.ListIn, with types.Location.
+//   - for a [GetObject] or a [GetClientOwnedObject], the object:
+//     message.NewObjectResponse and message.ObjectIn, with types.Location,
+//     types.EVSE or types.Connector.
+//   - for a PUT or a PATCH, none: create a message.Response, and read it with
+//     its CheckSuccess method.
 //
 // # PATCH
 //
@@ -56,7 +57,7 @@
 // fault is a *types.ValidationError, and all faults come back at once. A PUT
 // compares its URL with the object only when the body is valid.
 //
-// [ReadReceiverRequest] and [ReadResponse] also return the error of a body that
-// they cannot read, such as an *http.MaxBytesError. That error comes alone,
-// because without the body nothing else is checked.
+// [ReadReceiverRequest] also returns the error of a body that it cannot read,
+// such as an *http.MaxBytesError. That error comes alone, because without the
+// body nothing else is checked.
 package ocpi230

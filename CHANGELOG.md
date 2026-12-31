@@ -8,6 +8,16 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- The HTTP code that all modules share is now in the package `message` of
+  `ocpi230http`. Use `message.NewRequest` for `ocpi230.NewHTTPRequest`,
+  `message.ListIn` for `Response.Locations`, and the same names in `message` for
+  `Headers`, `ParseHeaders`, `Response`, `NewListResponse`, `NewObjectResponse`,
+  `ReadResponse`, `ObjectIn` and `ErrNoSuccess`.
+- `ocpi230.ReadSenderRequest` and `ocpi230.ReadReceiverRequest` refuse a query
+  that is not valid for each request, not only for a list.
+
 ### Build System
 
 - A new major version, such as `/v2`, no longer stops the API check of CI and

@@ -10,12 +10,13 @@ import (
 	"strings"
 
 	"github.com/evcorehq/ocpi230http"
+	"github.com/evcorehq/ocpi230http/message"
 	types "github.com/evcorehq/ocpi230types"
 	"github.com/evcorehq/ocpilocations/ocpi230"
 )
 
 // An eMSP asks a CPO for one Location.
-func ExampleNewHTTPRequest() {
+func ExampleNewGetObject_http() {
 	locationId, _ := types.NewCiString36("LOC1")
 	endpoint, _ := types.NewURL("https://www.server.com/ocpi/2.3.0/locations")
 	token, _ := ocpi230http.NewCredentialsToken("example-token")
@@ -32,10 +33,10 @@ func ExampleNewHTTPRequest() {
 		return
 	}
 
-	created, err := ocpi230.NewHTTPRequest(
-		context.Background(), ocpi230.HTTPRequestFields{
+	created, err := message.NewRequest(
+		context.Background(), message.RequestFields{
 			Endpoint: endpoint, Token: token, Request: request,
-			Headers: ocpi230.Headers{
+			Headers: message.Headers{
 				IDs:     ids,
 				Routing: ocpi230http.Routing{To: nil, From: nil},
 			},
@@ -93,25 +94,27 @@ func ExampleReadReceiverRequest() {
 
 // A CPO answers with a page of its Locations, and the eMSP reads it. An eMSP
 // that gets a second page follows the link in Page.Next.
-func ExampleReadResponse() {
+func ExampleNewGetList_response() {
 	const maxObjects = 50
 
 	timestamp, _ := types.NewDateTime("2019-06-24T13:00:00Z")
 	ids, _ := ocpi230http.NewMessageIDs(ocpi230http.MessageIDsFields{
-		RequestId: "request-1", CorrelationId: "correlation-1",
+		RequestId: "list-1", CorrelationId: "list-1",
 	})
-	sent := ocpi230.Headers{
+	sent := message.Headers{
 		IDs: ids, Routing: ocpi230http.Routing{To: nil, From: nil},
 	}
 	locations := []types.Location{}
 	total, limit := len(locations), maxObjects
 
-	response, err := ocpi230.NewListResponse(ocpi230.ListResponseFields{
-		Headers: sent.Reply(), Locations: locations, Timestamp: timestamp,
+	fields := message.ListResponseFields[types.Location]{
+		Headers: sent.Reply(), Objects: locations, Timestamp: timestamp,
 		Page: ocpi230http.PageResponse{
 			Next: nil, TotalCount: &total, Limit: &limit,
 		},
-	})
+	}
+
+	response, err := message.NewListResponse(fields)
 	if err != nil {
 		fmt.Println(err)
 
@@ -129,50 +132,16 @@ func ExampleReadResponse() {
 
 	fmt.Println(recorder.Code, recorder.Body)
 
-	read, err := ocpi230.ReadResponse(recorder.Result(), sent)
+	read, err := message.ReadResponse(recorder.Result(), sent)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	found, err := read.Locations()
+	found, err := message.ListIn[types.Location](read)
 	fmt.Println(len(found), *read.Page.TotalCount, err)
 	// Output:
 	// 200 {"data":[],"status_code":1000,"timestamp":"2019-06-24T13:00:00Z"}
 	// 0 0 <nil>
-}
-
-// An eMSP answers a PUT of a new Location. The spec does not name data for it.
-func ExampleResponse_Write() {
-	timestamp, _ := types.NewDateTime("2019-06-24T13:00:00Z")
-
-	received := httptest.NewRequestWithContext(
-		context.Background(), http.MethodPut, "/BE/BEC/LOC1", nil,
-	)
-	received.Header.Set("X-Request-ID", "request-1")
-	received.Header.Set("X-Correlation-ID", "correlation-1")
-
-	headers, err := ocpi230.ParseHeaders(received.Header)
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	recorder := httptest.NewRecorder()
-
-	err = ocpi230.Response{
-		HTTPStatus: http.StatusCreated, Headers: headers.Reply(),
-		Page: ocpi230http.PageResponse{
-			Next: nil, TotalCount: nil, Limit: nil,
-		},
-		Body: ocpi230http.Response{
-			Data: nil, StatusCode: ocpi230http.StatusCodeSuccess,
-			StatusMessage: nil, Timestamp: timestamp, Unknown: nil,
-		},
-	}.Write(recorder)
-	fmt.Println(recorder.Code, recorder.Header().Get("X-Request-ID"), err)
-	// Output:
-	// 201 request-1 <nil>
 }
