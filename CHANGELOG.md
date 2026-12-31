@@ -29,3 +29,5 @@ with the section names of Conventional Changelog. The project follows
 
 - The shared Go tooling, the testing policy and the workflows of the OCPI
   engine.
+- The module needs `ocpi230http` v0.4.0, the first release with the package
+  `request`.
