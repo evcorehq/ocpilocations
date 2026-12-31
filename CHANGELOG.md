@@ -30,6 +30,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- The module needs `ocpi230http` v0.5.0, the first release with the package
+  `message`.
 - CI finishes the run of every push to `main`. After a force push, the API check
   compares with the commit that was replaced, not with the new one.
 - `make format` wraps lines at 80 columns, the limit of `make lint`.
