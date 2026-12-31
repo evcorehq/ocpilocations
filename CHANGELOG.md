@@ -8,8 +8,32 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- The HTTP code that all modules share is now in the package `message` of
+  `ocpi230http`. Use `message.NewRequest` for `ocpi230.NewHTTPRequest`,
+  `message.ListIn` for `Response.Locations`, and the same names in `message` for
+  `Headers`, `ParseHeaders`, `Response`, `NewListResponse`, `NewObjectResponse`,
+  `ReadResponse`, `ObjectIn` and `ErrNoSuccess`. `HTTPRequestFields` is
+  `message.RequestFields`, `ObjectResponseFields` is
+  `message.ObjectResponseFields`, and `ListResponseFields` is
+  `message.ListResponseFields[types.Location]`, with `Objects` for `Locations`.
+- `ocpi230.ReadSenderRequest` and `ocpi230.ReadReceiverRequest` refuse a query
+  that is not valid for each request, not only for a list.
+
+### Documentation
+
+- The guides name the test levels that each command runs, the level of an
+  example, the lint rules that are off, and what a release needs.
+
 ### Build System
 
+- CI finishes the run of every push to `main`. After a force push, the API check
+  compares with the commit that was replaced, not with the new one.
+- `make format` wraps lines at 80 columns, the limit of `make lint`.
+- `make api-diff` ignores a local `go.work`.
+- `scripts/release.sh` checks the exact tag on origin, and the Release workflow does
+  not create a tag that is missing.
 - A new major version, such as `/v2`, no longer stops the API check of CI and
   `make api-diff`. They read the old module path from the old commit.
 - `scripts/release.sh` and the Release workflow succeed when the other one

@@ -66,6 +66,7 @@ linters:
       # path. Wrapping them again would print the path twice.
       ignore-package-globs:
         - github.com/evcorehq/ocpi230http
+        - github.com/evcorehq/ocpi230http/message
         - github.com/evcorehq/ocpi230http/request
         - github.com/evcorehq/ocpi230types
         - github.com/evcorehq/ocpi221types
