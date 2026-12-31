@@ -19,17 +19,20 @@ import (
 )
 
 const (
-	examplePath   = "testdata/spec/examples/location_example.json"
-	totalCount    = 2
-	pageLimit     = 50
-	firstItem     = 0
-	noItems       = 0
-	limitHeader   = "X-Limit"
-	requestIdName = "X-Request-ID"
-	tooHigh       = 600
-	resultFormat  = "got %v, %v, want %v"
-	secondURL     = "https://www.server.com/ocpi/2.3.0/locations?offset=50"
-	emptyResponse = `{"status_code":1000,"timestamp":"2019-06-24T13:00:00Z"}`
+	wantNoResponse   = "got %v, want no response"
+	examplePath      = "testdata/spec/examples/location_example.json"
+	totalCount       = 2
+	pageLimit        = 50
+	firstItem        = 0
+	noItems          = 0
+	totalCountHeader = "X-Total-Count"
+	limitHeader      = "X-Limit"
+	belowZero        = -1
+	requestIdName    = "X-Request-ID"
+	tooHigh          = 600
+	resultFormat     = "got %v, %v, want %v"
+	secondURL        = "https://www.server.com/ocpi/2.3.0/locations?offset=50"
+	emptyResponse    = `{"status_code":1000,"timestamp":"2019-06-24T13:00:00Z"}`
 )
 
 // readLocation returns the example Location of the spec.
@@ -134,10 +137,10 @@ func TestNewListResponse_NeedsTheCounts(t *testing.T) {
 		Locations: nil, Timestamp: newTime(t),
 	})
 	if !reflect.DeepEqual(got, noResponse()) {
-		t.Errorf("got %v, want no response", got)
+		t.Errorf(wantNoResponse, got)
 	}
 
-	checkFields(t, err, types.ErrEmptyValue, "X-Total-Count", limitHeader)
+	checkFields(t, err, types.ErrEmptyValue, totalCountHeader, limitHeader)
 
 	_, err = ocpi230.NewObjectResponse(
 		ocpi230.ObjectResponseFields[types.Location]{
@@ -241,10 +244,45 @@ func TestResponse_WithoutData(t *testing.T) {
 	checkFields(t, err, types.ErrEmptyValue, "data")
 }
 
+func TestResponse_RefusesANegativeCount(t *testing.T) {
+	t.Parallel()
+
+	negative := belowZero
+	page := ocpi230http.PageResponse{
+		Next: nil, TotalCount: &negative, Limit: &negative,
+	}
+
+	got, err := ocpi230.NewListResponse(ocpi230.ListResponseFields{
+		Headers: newHeaders(t).Reply(), Page: page, Locations: nil,
+		Timestamp: newTime(t),
+	})
+	if !reflect.DeepEqual(got, noResponse()) {
+		t.Errorf(wantNoResponse, got)
+	}
+
+	checkFields(t, err, types.ErrInvalidValue, totalCountHeader, limitHeader)
+
+	sent := newAnswer(t, http.StatusOK, ocpi230http.StatusCodeSuccess)
+	sent.Page = page
+	recorder := httptest.NewRecorder()
+
+	checkFields(
+		t, sent.Write(recorder), types.ErrInvalidValue, totalCountHeader,
+		limitHeader,
+	)
+
+	if len(recorder.Header()) != noItems || recorder.Body.Len() != noItems {
+		t.Errorf("got %v, %s", recorder.Header(), recorder.Body)
+	}
+}
+
 func TestResponse_WriteRefusesAndWritesNothing(t *testing.T) {
 	t.Parallel()
 
-	for _, status := range []int{noItems, http.StatusContinue, tooHigh} {
+	for _, status := range []int{
+		noItems, http.StatusContinue, tooHigh, http.StatusNoContent,
+		http.StatusResetContent, http.StatusNotModified,
+	} {
 		recorder := httptest.NewRecorder()
 
 		err := newAnswer(t, status, ocpi230http.StatusCodeSuccess).
@@ -289,7 +327,7 @@ func TestReadResponse_ChecksTheHeaders(t *testing.T) {
 
 	got, err := ocpi230.ReadResponse(received, newHeaders(t))
 	if !reflect.DeepEqual(got, noResponse()) {
-		t.Errorf("got %v, want no response", got)
+		t.Errorf(wantNoResponse, got)
 	}
 
 	checkFields(

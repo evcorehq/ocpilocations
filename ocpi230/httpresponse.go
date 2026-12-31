@@ -14,6 +14,9 @@ import (
 
 const (
 	responseFormatSection = "Transport and format, Response format"
+	totalCountHeader      = "X-Total-Count"
+	pageLimitHeader       = "X-Limit"
+	intType               = "int"
 	paginatedSection      = "Transport and format, Paginated Response"
 	uniqueIDsSection      = "Transport and format, Unique message IDs"
 	httpStatusSection     = "Status codes"
@@ -22,6 +25,8 @@ const (
 	// end a request.
 	firstStatus = 200
 	lastStatus  = 599
+	// noCount is the lowest number in a header of a page.
+	noCount = 0
 	// afterSuccess is the first HTTP status code after the range 2xx.
 	afterSuccess = 300
 )
@@ -68,17 +73,18 @@ type ListResponseFields struct {
 // and the OCPI status 1000.
 //
 // It returns an error that joins one [*types.ValidationError] for each fault: a
-// TotalCount or a Limit that is not set, which wraps [types.ErrEmptyValue], and
-// those of [ocpi230http.EncodeList]. [Response.Write] checks the rest.
+// TotalCount or a Limit that is not set, which wraps [types.ErrEmptyValue], or
+// that is below 0, which wraps [types.ErrInvalidValue], and those of
+// [ocpi230http.EncodeList]. [Response.Write] checks the rest.
 //
 // Spec: OCPI 2.3.0 Edition 2, Locations, GET List: Response Data.
 func NewListResponse(fields ListResponseFields) (Response, error) {
 	data, dataErr := ocpi230http.EncodeList(fields.Locations)
 
 	err := errors.Join(
-		needCount("X-Total-Count", fields.Page.TotalCount),
-		needCount("X-Limit", fields.Page.Limit),
-		dataErr,
+		needCount(totalCountHeader, fields.Page.TotalCount),
+		needCount(pageLimitHeader, fields.Page.Limit),
+		checkPage(fields.Page), dataErr,
 	)
 	if err != nil {
 		return Response{}, err
@@ -96,7 +102,29 @@ func needCount(name string, count *int) error {
 		return nil
 	}
 
-	return missing(name, "int", paginatedSection)
+	return missing(name, intType, paginatedSection)
+}
+
+// checkPage returns an error for each number of page that is below 0.
+func checkPage(page ocpi230http.PageResponse) error {
+	return errors.Join(
+		checkCount(totalCountHeader, page.TotalCount),
+		checkCount(pageLimitHeader, page.Limit),
+	)
+}
+
+// checkCount returns an error if the header name of a page has a number below
+// 0. A header without a number is no error.
+func checkCount(name string, count *int) error {
+	if count == nil || *count >= noCount {
+		return nil
+	}
+
+	return &types.ValidationError{
+		Field: name, Type: intType, Value: strconv.Itoa(*count),
+		Rule:    "the number must be 0 or more",
+		Section: paginatedSection, Err: types.ErrInvalidValue,
+	}
 }
 
 // ObjectResponseFields holds the fields of the response to a [GetObject] or a
@@ -147,15 +175,19 @@ func successOf(
 // Write writes the response: the headers, the HTTP status code and the body.
 //
 // It returns an error that joins one [*types.ValidationError] for each fault:
-// an HTTP status code that is not from 200 to 599, an ID that was never set,
-// and those of [ocpi230http.Response.JSON]. It then writes nothing. It also
-// returns the error of a writer that fails.
+// an HTTP status code that is not from 200 to 599 or that allows no body (204,
+// 205 and 304), an ID that was never set, a TotalCount or a Limit below 0, and
+// those of [ocpi230http.Response.JSON]. It then writes nothing. It also returns
+// the error of a writer that fails.
 //
 // Spec: OCPI 2.3.0 Edition 2, Transport and format, Response format.
 func (r Response) Write(writer http.ResponseWriter) error {
 	body, bodyErr := r.Body.JSON()
 
-	err := errors.Join(checkStatus(r.HTTPStatus), r.Headers.check(), bodyErr)
+	err := errors.Join(
+		checkStatus(r.HTTPStatus), r.Headers.check(), checkPage(r.Page),
+		bodyErr,
+	)
 	if err != nil {
 		return err
 	}
@@ -173,17 +205,24 @@ func (r Response) Write(writer http.ResponseWriter) error {
 	return nil
 }
 
-// checkStatus returns an error if status cannot end a request. A
+// checkStatus returns an error if status cannot end a request with a body. A
 // [http.ResponseWriter] panics for some of these numbers.
 func checkStatus(status int) error {
-	if firstStatus <= status && status <= lastStatus {
-		return nil
+	rule := "the number must be from 200 to 599"
+
+	switch status {
+	case http.StatusNoContent, http.StatusResetContent,
+		http.StatusNotModified:
+		rule = "the HTTP status code must allow a body"
+	default:
+		if firstStatus <= status && status <= lastStatus {
+			return nil
+		}
 	}
 
 	return &types.ValidationError{
-		Field: "HTTP status code", Type: "int", Value: strconv.Itoa(status),
-		Rule:    "the number must be from 200 to 599",
-		Section: httpStatusSection, Err: types.ErrInvalidValue,
+		Field: "HTTP status code", Type: intType, Value: strconv.Itoa(status),
+		Rule: rule, Section: httpStatusSection, Err: types.ErrInvalidValue,
 	}
 }
 
