@@ -24,6 +24,8 @@ with the section names of Conventional Changelog. The project follows
   compares with the commit that was replaced, not with the new one.
 - `make format` wraps lines at 80 columns, the limit of `make lint`.
 - `make api-diff` ignores a local `go.work`.
+- `scripts/release.sh` checks the exact tag on origin, and the Release workflow does
+  not create a tag that is missing.
 - A new major version, such as `/v2`, no longer stops the API check of CI and
   `make api-diff`. They read the old module path from the old commit.
 - `scripts/release.sh` and the Release workflow succeed when the other one
