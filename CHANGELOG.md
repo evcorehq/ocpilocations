@@ -8,6 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- `ocpi230`: the requests of the Locations module of OCPI 2.3.0 Edition 2, and
+  `ParseSender` and `ParseReceiver`, which read them. The package comes from
+  `ocpi230messages/locations` v0.1.0, with one later fix: `Unknown` of the PUT
+  requests returns a full copy.
+
 ### Build System
 
 - The shared Go tooling, the testing policy and the workflows of the OCPI
