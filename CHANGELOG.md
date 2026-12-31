@@ -18,12 +18,17 @@ with the section names of Conventional Changelog. The project follows
 - `ocpi230.ReadSenderRequest` and `ocpi230.ReadReceiverRequest` refuse a query
   that is not valid for each request, not only for a list.
 
+### Documentation
+
+- The guides name the test levels that each command runs, the lint rules that are
+  off, and what a release needs.
+
 ### Build System
 
 - CI finishes the run of every push to `main`. After a force push, the API check
   compares with the commit that was replaced, not with the new one.
 - `make format` wraps lines at 80 columns, the limit of `make lint`.
-- `make api-diff` ignores a local `go.work`.
+- `make api-diff` ignores a local `go.work` when it exports the old API.
 - `scripts/release.sh` checks the exact tag on origin, and the Release workflow does
   not create a tag that is missing.
 - A new major version, such as `/v2`, no longer stops the API check of CI and
