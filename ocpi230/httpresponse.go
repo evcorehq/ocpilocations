@@ -190,6 +190,9 @@ func checkStatus(status int) error {
 // ReadResponse reads the HTTP response to a request with the headers sent. It
 // reads the whole body and does not close it. Limit its size first.
 //
+// If the body cannot be read, it returns only an error that wraps that of the
+// body, for example a [*http.MaxBytesError].
+//
 // It returns an error that wraps [ocpi230http.ErrInvalidJSON] if the body is
 // not valid JSON, as in many errors of a proxy. The HTTP status code of
 // received then tells more. For any other fault it returns an error that joins

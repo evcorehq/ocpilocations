@@ -88,7 +88,7 @@ request-1
 
 | Field | Type | What it holds |
 | --- | --- | --- |
-| `Endpoint` | `types.URL` | Endpoint is the URL of the Locations module in the version details of the other platform. |
+| `Endpoint` | `types.URL` | Endpoint is the URL of the Locations module in the version details of the other platform. Check first that its scheme is "https": the request holds the token, and [NewHTTPRequest] accepts any scheme. |
 | `Token` | `ocpi230http.CredentialsToken` | Token is the credentials token that the other platform gave. |
 | `Headers` | `Headers` | Headers holds the message IDs and the parties. |
 | `Request` | `Request` | Request is the request, for example a [PutEVSE]. |
@@ -212,4 +212,5 @@ This package is part of [`ocpilocations`](../README.md).
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
+[NewHTTPRequest]: https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewHTTPRequest
 [PutEVSE]: https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#PutEVSE

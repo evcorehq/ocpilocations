@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 
 	"github.com/evcorehq/ocpi230http"
+	"github.com/evcorehq/ocpi230http/request"
 	types "github.com/evcorehq/ocpi230types"
 )
 
@@ -18,7 +20,8 @@ const requestFormatSection = "Transport and format, Request format"
 // HTTPRequestFields holds the parts of an HTTP request. Each one is required.
 type HTTPRequestFields struct {
 	// Endpoint is the URL of the Locations module in the version details of the
-	// other platform.
+	// other platform. Check first that its scheme is "https": the request
+	// holds the token, and [NewHTTPRequest] accepts any scheme.
 	Endpoint types.URL
 	// Token is the credentials token that the other platform gave.
 	Token ocpi230http.CredentialsToken
@@ -30,6 +33,10 @@ type HTTPRequestFields struct {
 
 // NewHTTPRequest creates the complete HTTP request: the method, the URL, the
 // headers and the body. Send it with any [http.Client].
+//
+// The spec protects the interfaces "with SSL", but this function does not check
+// the scheme of the endpoint URL. With "http", anyone on the network can read
+// the token.
 //
 // It returns an error that joins one [*types.ValidationError] for each fault: a
 // Request, a token or an ID that was never set, and those of the URL. See
@@ -81,16 +88,43 @@ func NewHTTPRequest(
 // received must hold only the part after the endpoint URL, which
 // [http.StripPrefix] gives.
 //
-// It returns the errors of [ParseSender]. It does not read the headers:
-// [ParseHeaders] and [ocpi230http.ParseAuthorization] do.
+// It returns the errors of [ParseSender]. A list request with a query that is
+// not valid, such as "date_from=%zz", also gives a [*types.ValidationError].
+// Without that error the list would have no filter. It does not read the
+// headers: [ParseHeaders] and [ocpi230http.ParseAuthorization] do.
 //
 // Spec: OCPI 2.3.0 Edition 2, Locations, Sender Interface.
 //
 //nolint:ireturn // The path and the method decide the type.
 func ReadSenderRequest(received *http.Request) (Request, error) {
-	return ParseSender(
-		received.Method, received.URL.EscapedPath(), received.URL.Query(),
-	)
+	path := received.URL.EscapedPath()
+
+	var queryErr error
+	if received.Method == http.MethodGet &&
+		len(request.Segments(path)) == noSegments {
+		queryErr = checkQuery(received.URL.RawQuery)
+	}
+
+	found, err := ParseSender(received.Method, path, received.URL.Query())
+
+	return resultOf(found, errors.Join(queryErr, err))
+}
+
+// checkQuery returns an error if query is not valid. [url.URL.Query] leaves out
+// each parameter that is not valid.
+func checkQuery(query string) error {
+	_, err := url.ParseQuery(query)
+	if err == nil {
+		return nil
+	}
+
+	// err is left out, because its text holds a part of the value.
+	return &types.ValidationError{
+		Field: "query", Type: "URL query", Value: query,
+		Rule:    "each parameter must be valid in a URL",
+		Section: "Transport and format, Paginated Request",
+		Err:     types.ErrInvalidValue,
+	}
 }
 
 // ReadReceiverRequest reads an HTTP request to the Receiver Interface. The URL
@@ -100,11 +134,14 @@ func ReadSenderRequest(received *http.Request) (Request, error) {
 // It reads the whole body, except for a GET request, which has none. Limit its
 // size first, with [http.MaxBytesReader].
 //
-// It returns the errors of [ParseReceiver], and the error of a body that cannot
-// be read. A PUT or a PATCH without the Content-Type "application/json" gives a
-// [*types.ValidationError]: the spec says that it "SHALL be set". It does not
-// read the other headers: [ParseHeaders] and [ocpi230http.ParseAuthorization]
-// do.
+// It returns the errors of [ParseReceiver]. If the body cannot be read, it
+// returns only an error that wraps that of the body, for example a
+// [*http.MaxBytesError].
+//
+// A PUT or a PATCH without the Content-Type "application/json" gives a
+// [*types.ValidationError]: the spec says that it "SHALL be set". This function
+// does not read the other headers: [ParseHeaders] and
+// [ocpi230http.ParseAuthorization] do.
 //
 // Spec: OCPI 2.3.0 Edition 2, Locations, Receiver Interface.
 //
