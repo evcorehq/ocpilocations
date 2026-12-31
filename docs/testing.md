@@ -224,7 +224,7 @@ the same commands. Run `make check` before pushing.
 - Levels: unit and functional tests. There is no database and no network. The
   copies of the spec in `ocpi230/testdata/spec` are for the functional tests.
 - Fuzz targets: `FuzzParseHeaders`, `FuzzParseReceiver`, `FuzzParseSender`,
-  `FuzzReadReceiverRequest` and `FuzzReadSenderRequest`. Each parser of a
-  request or of a response owes one.
+  `FuzzReadReceiverRequest`, `FuzzReadResponse` and `FuzzReadSenderRequest`.
+  Each parser of a request or of a response owes one.
 - Named hot paths: `BenchmarkParseReceiver`, the PUT of an EVSE.
 - Database: none, so no `testdb` and no obligations registry.

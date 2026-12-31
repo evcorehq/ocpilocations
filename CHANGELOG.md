@@ -20,6 +20,10 @@ with the section names of Conventional Changelog. The project follows
   request. A PUT or a PATCH needs the `Content-Type` `application/json`.
 - `ocpi230.ParseHeaders` reads the message IDs and the routing headers, and
   `Headers.Reply` gives those of the response.
+- `ocpi230.NewListResponse` and `ocpi230.NewObjectResponse` create the responses
+  to a GET, and `Response.Write` writes a response.
+- `ocpi230.ReadResponse` reads a response, and checks that it has the message IDs
+  of its request. `Response.Locations` and `ocpi230.ObjectIn` return its data.
 
 ### Build System
 

@@ -4,16 +4,17 @@
 import "github.com/evcorehq/ocpilocations/ocpi230"
 ```
 
-Package ocpi230 has the HTTP requests of the Locations module of OCPI 2.3.0
-Edition 2: their method, URL, headers and body.
+Package ocpi230 has the HTTP messages of the Locations module of OCPI 2.3.0
+Edition 2: each request and each response, with its method, URL, headers and
+body.
 
-The package is in development. It has each request of the module. The responses
-come next.
+It opens no connection. Use it with any HTTP client or server.
 
 The package reference also explains:
 
-- [Sending](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Sending)
-- [Receiving](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Receiving)
+- [Sending a request](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Sending_a_request)
+- [Receiving a request](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Receiving_a_request)
+- [Responses](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Responses)
 - [PATCH](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-PATCH)
 - [Parents](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Parents)
 - [Errors](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#hdr-Errors)
@@ -92,6 +93,23 @@ request-1
 | `Headers` | `Headers` | Headers holds the message IDs and the parties. |
 | `Request` | `Request` | Request is the request, for example a [PutEVSE]. |
 
+## ListResponseFields
+
+| Field | Type | What it holds |
+| --- | --- | --- |
+| `Headers` | `Headers` | Headers holds the message IDs and the parties, required. |
+| `Page` | `ocpi230http.PageResponse` | Page holds the headers of the page. TotalCount and Limit are required. Next is required on every page but the last. |
+| `Locations` | `[]types.Location` | Locations holds the Locations of the page. It can be empty. |
+| `Timestamp` | `types.DateTime` | Timestamp is the time of the response, required. |
+
+## ObjectResponseFields
+
+| Field | Type | What it holds |
+| --- | --- | --- |
+| `Headers` | `Headers` | Headers holds the message IDs and the parties. |
+| `Object` | `T` | Object is the object that the request names. |
+| `Timestamp` | `types.DateTime` | Timestamp is the time of the response. |
+
 ## PatchConnectorFields
 
 | Field | Type | What it holds |
@@ -146,6 +164,7 @@ request-1
 | Name | What it is |
 | --- | --- |
 | [`NewHTTPRequest`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewHTTPRequest) | NewHTTPRequest creates the complete HTTP request: the method, the URL, the headers and the body. |
+| [`ObjectIn`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ObjectIn) | ObjectIn returns the object in the response to a GetObject or a GetClientOwnedObject. |
 | [`GetClientOwnedObject`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#GetClientOwnedObject) | GetClientOwnedObject is the request of a CPO for its own Location, EVSE or Connector, "as it is stored in the eMSP system", on the Receiver Interface. |
 | [`NewGetClientOwnedObject`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewGetClientOwnedObject) | NewGetClientOwnedObject creates a GetClientOwnedObject. |
 | [`GetClientOwnedObjectFields`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#GetClientOwnedObjectFields) | GetClientOwnedObjectFields holds the fields of a GetClientOwnedObject. |
@@ -157,6 +176,8 @@ request-1
 | [`HTTPRequestFields`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#HTTPRequestFields) | HTTPRequestFields holds the parts of an HTTP request. |
 | [`Headers`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#Headers) | Headers holds the headers that every request and every response of the module has, besides those of the credentials token and of a page. |
 | [`ParseHeaders`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ParseHeaders) | ParseHeaders returns the headers of a request or a response. |
+| [`ListResponseFields`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ListResponseFields) | ListResponseFields holds the fields of the response to a GetList. |
+| [`ObjectResponseFields`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ObjectResponseFields) | ObjectResponseFields holds the fields of the response to a GetObject or a GetClientOwnedObject. |
 | [`PatchConnector`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#PatchConnector) | PatchConnector is the request of a CPO to change fields of a Connector, on the Receiver Interface. |
 | [`NewPatchConnector`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewPatchConnector) | NewPatchConnector creates a PatchConnector. |
 | [`PatchConnectorFields`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#PatchConnectorFields) | PatchConnectorFields holds the fields of a PatchConnector. |
@@ -179,6 +200,11 @@ request-1
 | [`ParseSender`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ParseSender) | ParseSender reads a request to the Sender Interface: a GetList or a GetObject. |
 | [`ReadReceiverRequest`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ReadReceiverRequest) | ReadReceiverRequest reads an HTTP request to the Receiver Interface. |
 | [`ReadSenderRequest`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ReadSenderRequest) | ReadSenderRequest reads an HTTP request to the Sender Interface. |
+| [`Response`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#Response) | Response is the complete HTTP response to a request of the module. |
+| [`NewListResponse`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewListResponse) | NewListResponse creates the response to a GetList, with the HTTP status 200 and the OCPI status 1000. |
+| [`NewObjectResponse`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#NewObjectResponse) | NewObjectResponse creates the response to a GetObject or a GetClientOwnedObject, with the HTTP status 200 and the OCPI status 1000. |
+| [`ReadResponse`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ReadResponse) | ReadResponse reads the HTTP response to a request with the headers sent. |
+| [`ErrNoSuccess`](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230#ErrNoSuccess) | ErrNoSuccess is the error for a response that has no Location, EVSE or Connector, because its HTTP status code is not 2xx or its OCPI status code is not 1xxx. |
 
 The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpilocations/ocpi230).
 This package is part of [`ocpilocations`](../README.md).
