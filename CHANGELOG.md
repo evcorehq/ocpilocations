@@ -8,6 +8,8 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-31
+
 ### Features
 
 - `ocpi230`: the requests of the Locations module of OCPI 2.3.0 Edition 2, and
@@ -31,3 +33,6 @@ with the section names of Conventional Changelog. The project follows
   engine.
 - The module needs `ocpi230http` v0.4.0, the first release with the package
   `request`.
+
+[Unreleased]: https://github.com/evcorehq/ocpilocations/compare/v0.1.0...HEAD
+[v0.1.0]: https://github.com/evcorehq/ocpilocations/releases/tag/v0.1.0
