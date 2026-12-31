@@ -9,6 +9,8 @@
 // Create a request, for example with [NewPutEVSE]. [NewHTTPRequest] joins it
 // with the endpoint URL, from the version details of the other platform, the
 // credentials token and the [Headers]. Send the result with any http.Client.
+// Check first that the endpoint URL has the scheme "https", because the request
+// holds the token.
 //
 // # Receiving
 //
@@ -43,4 +45,8 @@
 // body that is not valid JSON gives ocpi230http.ErrInvalidJSON. Every other
 // fault is a *types.ValidationError, and all faults come back at once. A PUT
 // compares its URL with the object only when the body is valid.
+//
+// [ReadReceiverRequest] also returns the error of a body that it cannot read,
+// such as an *http.MaxBytesError. That error comes alone, because without the
+// body the request is not checked.
 package ocpi230

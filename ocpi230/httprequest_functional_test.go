@@ -22,6 +22,7 @@ const (
 	httpEndpointPath = "/ocpi/2.3.0/locations"
 	jsonType         = "application/json"
 	contentType      = "Content-Type"
+	queryField       = "query"
 	patchBody        = `{"status":"CHARGING",` +
 		`"last_updated":"2019-06-24T13:00:00Z"}`
 	// hardPath has an identifier with a "/", a "?" and a "%".
@@ -66,7 +67,7 @@ func newHeaders(t *testing.T) ocpi230.Headers {
 	return ocpi230.Headers{
 		IDs: need[ocpi230http.MessageIDs](t)(ocpi230http.NewMessageIDs(
 			ocpi230http.MessageIDsFields{
-				RequestId: "request-1", CorrelationId: "correlation-1",
+				RequestId: requestId, CorrelationId: correlationId,
 			},
 		)),
 		Routing: ocpi230http.Routing{
@@ -257,6 +258,52 @@ func newReceived(
 	}
 
 	return received
+}
+
+func TestReadSenderRequest_RefusesAQueryThatIsNotValid(t *testing.T) {
+	t.Parallel()
+
+	for query, fields := range map[string][]string{
+		"date_from=%zz":         {queryField},
+		"limit=10;offset=20":    {queryField},
+		"limit=5&date_from=%zz": {queryField},
+		"limit=-1&offset=%zz":   {queryField, "limit"},
+	} {
+		received := httptest.NewRequestWithContext(
+			t.Context(), http.MethodGet, "/", nil,
+		)
+		received.URL.RawQuery = query
+
+		got, err := ocpi230.ReadSenderRequest(received)
+		if got != nil {
+			t.Errorf("%q: got %v, want no request", query, got)
+		}
+
+		checkFields(t, err, types.ErrInvalidValue, fields...)
+	}
+}
+
+func TestReadSenderRequest_IgnoresTheQueryOfAnObject(t *testing.T) {
+	t.Parallel()
+
+	received := httptest.NewRequestWithContext(
+		t.Context(), http.MethodGet, "/LOC1", nil,
+	)
+	received.URL.RawQuery = "limit=%zz"
+
+	got, err := ocpi230.ReadSenderRequest(received)
+	if err != nil || got == nil {
+		t.Errorf("got %v, %v", got, err)
+	}
+
+	received.Method = http.MethodPost
+	received.URL.Path = "/"
+
+	_, err = ocpi230.ReadSenderRequest(received)
+	if !errors.Is(err, ocpi230http.ErrMethodNotAllowed) ||
+		types.ValidationErrors(err) != nil {
+		t.Errorf("got %v, want only the method", err)
+	}
 }
 
 func TestReadReceiverRequest_NeedsJSONAsTheContentType(t *testing.T) {
