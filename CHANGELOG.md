@@ -14,14 +14,17 @@ with the section names of Conventional Changelog. The project follows
   `ocpi230http`. Use `message.NewRequest` for `ocpi230.NewHTTPRequest`,
   `message.ListIn` for `Response.Locations`, and the same names in `message` for
   `Headers`, `ParseHeaders`, `Response`, `NewListResponse`, `NewObjectResponse`,
-  `ReadResponse`, `ObjectIn` and `ErrNoSuccess`.
+  `ReadResponse`, `ObjectIn` and `ErrNoSuccess`. `HTTPRequestFields` is
+  `message.RequestFields`, `ObjectResponseFields` is
+  `message.ObjectResponseFields`, and `ListResponseFields` is
+  `message.ListResponseFields[types.Location]`, with `Objects` for `Locations`.
 - `ocpi230.ReadSenderRequest` and `ocpi230.ReadReceiverRequest` refuse a query
   that is not valid for each request, not only for a list.
 
 ### Documentation
 
-- The guides name the test levels that each command runs, the lint rules that are
-  off, and what a release needs.
+- The guides name the test levels that each command runs, the level of an
+  example, the lint rules that are off, and what a release needs.
 
 ### Build System
 
