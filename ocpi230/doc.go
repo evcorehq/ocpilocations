@@ -1,20 +1,28 @@
-// Package ocpi230 has the requests of the Locations module of OCPI 2.3.0
-// Edition 2: their method, URL, parameters and body.
+// Package ocpi230 has the HTTP requests of the Locations module of OCPI 2.3.0
+// Edition 2: their method, URL, headers and body.
 //
-// The package is in development. It has each request of the module.
+// The package is in development. It has each request of the module. The
+// responses come next.
 //
 // # Sending
 //
-// Create a request, for example with [NewPutEVSE]. Its URL method joins the
-// endpoint URL, from the version details of the other platform, with the
-// identifiers. Its Body method returns the JSON to send, or nil.
+// Create a request, for example with [NewPutEVSE]. [NewHTTPRequest] joins it
+// with the endpoint URL, from the version details of the other platform, the
+// credentials token and the [Headers]. Send the result with any http.Client.
 //
 // # Receiving
 //
-// [ParseSender] reads a request to the Sender Interface, and [ParseReceiver]
-// one to the Receiver Interface. They return one of the types of this package,
-// so use a type switch. There is a function for each interface, because the
-// same path means a different thing on each.
+// [ReadSenderRequest] reads an HTTP request to the Sender Interface, and
+// [ReadReceiverRequest] one to the Receiver Interface. They return one of the
+// types of this package, so use a type switch. There is a function for each
+// interface, because the same path means a different thing on each.
+//
+// Before that, check the token of ocpi230http.ParseAuthorization, and read the
+// headers with [ParseHeaders]. They are separate, because each fault needs
+// another answer.
+//
+// [ParseSender] and [ParseReceiver] do the same for a program that has the
+// method, the path and the body, but no http.Request.
 //
 // # PATCH
 //

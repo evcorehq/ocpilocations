@@ -14,6 +14,12 @@ with the section names of Conventional Changelog. The project follows
   `ParseSender` and `ParseReceiver`, which read them. The package comes from
   `ocpi230messages/locations` v0.1.0, with one later fix: `Unknown` of the PUT
   requests returns a full copy.
+- `ocpi230.NewHTTPRequest` creates the complete HTTP request, with the credentials
+  token, the message IDs, the routing headers and the `Content-Type`.
+- `ocpi230.ReadSenderRequest` and `ocpi230.ReadReceiverRequest` read an HTTP
+  request. A PUT or a PATCH needs the `Content-Type` `application/json`.
+- `ocpi230.ParseHeaders` reads the message IDs and the routing headers, and
+  `Headers.Reply` gives those of the response.
 
 ### Build System
 
