@@ -9,8 +9,8 @@
 in Go: the requests and the responses, with their method, URL, headers and body.
 
 > **Status:** in development, before v1.0.0. The package
-> [ocpi230](ocpi230/README.md) writes and reads the HTTP requests of OCPI
-> 2.3.0 Edition 2. The responses come next.
+> [ocpi230](ocpi230/README.md) writes and reads the HTTP requests and
+> responses of OCPI 2.3.0 Edition 2.
 > [CHANGELOG.md](CHANGELOG.md) lists each change.
 
 ## Overview

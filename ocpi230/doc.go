@@ -1,16 +1,16 @@
-// Package ocpi230 has the HTTP requests of the Locations module of OCPI 2.3.0
-// Edition 2: their method, URL, headers and body.
+// Package ocpi230 has the HTTP messages of the Locations module of OCPI 2.3.0
+// Edition 2: each request and each response, with its method, URL, headers and
+// body.
 //
-// The package is in development. It has each request of the module. The
-// responses come next.
+// It opens no connection. Use it with any HTTP client or server.
 //
-// # Sending
+// # Sending a request
 //
 // Create a request, for example with [NewPutEVSE]. [NewHTTPRequest] joins it
 // with the endpoint URL, from the version details of the other platform, the
 // credentials token and the [Headers]. Send the result with any http.Client.
 //
-// # Receiving
+// # Receiving a request
 //
 // [ReadSenderRequest] reads an HTTP request to the Sender Interface, and
 // [ReadReceiverRequest] one to the Receiver Interface. They return one of the
@@ -23,6 +23,16 @@
 //
 // [ParseSender] and [ParseReceiver] do the same for a program that has the
 // method, the path and the body, but no http.Request.
+//
+// # Responses
+//
+// [NewListResponse] and [NewObjectResponse] create the responses with data. The
+// response to a PUT, to a PATCH and to a request with a fault has none, so
+// create a [Response] from its fields. [Headers.Reply] gives its headers, and
+// [Response.Write] writes it.
+//
+// [ReadResponse] reads a response. [Response.Locations] and [ObjectIn] return
+// its data, or [ErrNoSuccess].
 //
 // # PATCH
 //

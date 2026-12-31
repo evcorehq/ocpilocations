@@ -66,7 +66,7 @@ func newHeaders(t *testing.T) ocpi230.Headers {
 	return ocpi230.Headers{
 		IDs: need[ocpi230http.MessageIDs](t)(ocpi230http.NewMessageIDs(
 			ocpi230http.MessageIDsFields{
-				RequestId: "request-1", CorrelationId: "correlation-1",
+				RequestId: "request-7", CorrelationId: "correlation-7",
 			},
 		)),
 		Routing: ocpi230http.Routing{
