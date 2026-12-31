@@ -8,6 +8,8 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-31
+
 ### ⚠ BREAKING CHANGES
 
 - The HTTP code that all modules share is now in the package `message` of
@@ -67,5 +69,6 @@ with the section names of Conventional Changelog. The project follows
 - The module needs `ocpi230http` v0.4.0, the first release with the package
   `request`.
 
-[Unreleased]: https://github.com/evcorehq/ocpilocations/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/evcorehq/ocpilocations/compare/v0.2.0...HEAD
+[v0.2.0]: https://github.com/evcorehq/ocpilocations/releases/tag/v0.2.0
 [v0.1.0]: https://github.com/evcorehq/ocpilocations/releases/tag/v0.1.0
